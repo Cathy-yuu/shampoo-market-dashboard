@@ -70,11 +70,12 @@
   function compassDetail(brand) {
     if (!compass) return '<div class="panel-foot">罗盘数据未加载。</div>';
     const matched = resolveCompassBrand(brand);
-    if (!matched) return `<div class="positioning-compass"><h4>罗盘 4—9 月品牌金额指数</h4><p class="positioning-empty">${esc(brand)}未出现在这六个月的品牌前 30 榜单中。</p></div>`;
+    const period = `${Number(compass.months[0].slice(-2))}—${Number(compass.months.at(-1).slice(-2))} 月`;
+    if (!matched) return `<div class="positioning-compass"><h4>罗盘 ${period}品牌金额指数</h4><p class="positioning-empty">${esc(brand)}未出现在这段期间的洗发水品牌榜单中。</p></div>`;
     const brandRows = compass.months.map(month => ({
       month, row: compass.brands[month].find(row => row.brand === matched),
     }));
-    return `<div class="positioning-compass"><h4>罗盘 4—9 月品牌金额指数</h4><p class="positioning-compass-note">罗盘榜单名称：${esc(matched)}。销售额估算统一按金额指数 × ${estimate.yuanPerPoint.toFixed(2)} 元／点试算；品牌榜尚未经实际销售额校准，未进当月前 30 的月份留空。</p>
+    return `<div class="positioning-compass"><h4>罗盘 ${period}品牌金额指数</h4><p class="positioning-compass-note">罗盘榜单名称：${esc(matched)}。销售额估算统一按金额指数 × ${estimate.yuanPerPoint.toFixed(2)} 元／点试算；品牌榜尚未经实际销售额校准，未进当月前 30 的月份留空。</p>
       <div class="positioning-compass-series">${brandRows.map(({month,row}) => `<div class="positioning-compass-month"><span>${Number(month.slice(-2))} 月</span><strong>${row ? estimate.text(row.amountIndex) : '—'}</strong><small>${row ? `金额指数 ${nf.format(row.amountIndex)}` : '未进前 30'}</small></div>`).join('')}</div></div>`;
   }
 

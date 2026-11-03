@@ -12,7 +12,7 @@
   const percent = value => value == null ? '—' : `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
   const changeCell = value => value == null ? '<span class="unavailable">—</span>' : `<span class="change ${value >= 0 ? 'up' : 'down'}">${percent(value)}</span>`;
   const source = {
-    shampoo: {...shampoo, label:'洗发水', status:'ready', leafLabel:'成人洗发水', files:Array(12)},
+    shampoo: {...shampoo, label:'洗发水', status:'ready', leafLabel:'成人洗发水', files:Array(shampoo.months.length * 2)},
     ...additional,
   };
   let category = 'shampoo';
