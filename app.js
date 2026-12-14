@@ -178,18 +178,6 @@
     $('creator-mix-audit').textContent = `口径：${activeMix.method} ${issues} 已按用户确认修正 ${activeMix.adjustments.length} 处录入值；源文件保留原样。统计周期和数据平台未注明，不能与其他期间的金额或指数直接比较。`;
   }
   renderCreatorMixCategory('shampoo');
-  const publicBrands = data.publicMarket.brands2025;
-  const concentration = (count) => publicBrands.slice(0,count).reduce((sum, row) => sum + row[1], 0) / data.publicMarket.douyinShampoo2025Yi * 100;
-  $('public-concentration').innerHTML = [5,10,20].map(count => `<div><span>TOP ${count} 品牌集中度</span><strong>${concentration(count).toFixed(1)}%</strong><small>按报告销售额 ÷ 108.99 亿元计算</small></div>`).join('');
-  let publicBrandPage = 0;
-  function renderPublicBrands() {
-    $('public-brand-rows').innerHTML = publicBrands.slice(publicBrandPage*PAGE_SIZE,(publicBrandPage+1)*PAGE_SIZE).map(([name,amount,share],i) => `<tr><td>${publicBrandPage*PAGE_SIZE+i+1}</td><td><strong>${esc(name)}</strong></td><td>${amount.toFixed(2)} 亿元</td><td>${share}%</td><td><span class="share-track"><span style="width:${(share/5*100).toFixed(1)}%"></span></span></td></tr>`).join('');
-    updatePager('public-brand',publicBrandPage,publicBrands.length);
-  }
-  $('public-brand-prev').addEventListener('click',() => {publicBrandPage--;renderPublicBrands();});
-  $('public-brand-next').addEventListener('click',() => {publicBrandPage++;renderPublicBrands();});
-  renderPublicBrands();
-
   const brandAnalysis = data.brandAnalysis;
   const analysisEntries = brandAnalysis.entries;
   $('brand-matrix').innerHTML = Object.entries(brandAnalysis.correctedCounts).map(([title,count])=>
