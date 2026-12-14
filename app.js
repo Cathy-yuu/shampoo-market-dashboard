@@ -51,7 +51,6 @@
   }
   renderAnnualCategory('shampoo');
   if (data.monthly.rows.length) {
-    $('monthly-empty').hidden = true;
     $('monthly-content').hidden = false;
     const rows = data.monthly.rows, byMonth = new Map(rows.map(r => [r.month, r]));
     const latest = rows[rows.length-1], yearAgo = `${Number(latest.month.slice(0,4))-1}${latest.month.slice(4)}`;
