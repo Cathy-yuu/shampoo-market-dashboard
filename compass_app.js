@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const nf = new Intl.NumberFormat('zh-CN');
+  const wanFormatter = new Intl.NumberFormat('zh-CN', {minimumFractionDigits:1, maximumFractionDigits:1});
   const estimate = window.COMPASS_ESTIMATE;
   const monthLabel = month => `${Number(month.slice(-2))} 月`;
   const rangeLabel = months => months.length ? `${Number(months[0].slice(-2))}—${Number(months.at(-1).slice(-2))} 月` : '暂无月榜';
@@ -39,30 +40,32 @@
     }).join('') : '<p class="mix-empty">所选月份没有可比较记录。</p>';
   }
 
-  function lineChart(id, title, values, indexColor, ranks) {
-    const maximum = Math.max(1, ...values.filter(value => value != null)) * 1.15;
+  function lineChart(id, title, values, indexColor, ranks, salesEstimate = false) {
+    const plotted = salesEstimate ? values.map(value => value == null ? null : estimate.yuan(value) / 10000) : values;
+    const chartValue = value => salesEstimate ? `${wanFormatter.format(value)}w` : nf.format(value);
+    const maximum = Math.max(1, ...plotted.filter(value => value != null)) * 1.15;
     const left = 65, right = 590, top = 30, bottom = 170;
     const x = index => months.length === 1 ? (left + right) / 2 : left + index * (right - left) / (months.length - 1);
     const y = value => bottom - value / maximum * (bottom - top);
-    const points = values.map((value, index) => value == null ? null : `${x(index).toFixed(1)},${y(value).toFixed(1)}`);
+    const points = plotted.map((value, index) => value == null ? null : `${x(index).toFixed(1)},${y(value).toFixed(1)}`);
     const segments = points.slice(1).map((point, index) => point && points[index] ?
-      `<line x1="${x(index).toFixed(1)}" y1="${y(values[index]).toFixed(1)}" x2="${x(index + 1).toFixed(1)}" y2="${y(values[index + 1]).toFixed(1)}" stroke="${indexColor}" stroke-width="3" stroke-linecap="round"/>` : '').join('');
+      `<line x1="${x(index).toFixed(1)}" y1="${y(plotted[index]).toFixed(1)}" x2="${x(index + 1).toFixed(1)}" y2="${y(plotted[index + 1]).toFixed(1)}" stroke="${indexColor}" stroke-width="3" stroke-linecap="round"/>` : '').join('');
     const ticks = [0, 0.5, 1].map(fraction => {
       const value = maximum * fraction, position = y(value).toFixed(1);
       return `<line x1="${left}" x2="${right}" y1="${position}" y2="${position}" stroke="#e6eff0" stroke-dasharray="4 4"/>` +
-        `<text x="${left - 11}" y="${Number(position) + 4}" text-anchor="end">${nf.format(Math.round(value))}</text>`;
+        `<text x="${left - 11}" y="${Number(position) + 4}" text-anchor="end">${salesEstimate ? chartValue(value) : nf.format(Math.round(value))}</text>`;
     }).join('');
-    const dots = values.map((value, index) => value == null ? '' :
-      `<circle cx="${x(index).toFixed(1)}" cy="${y(value).toFixed(1)}" r="5" fill="${indexColor}"><title>${esc(months[index])}：${ranks?.[index] ? `第 ${ranks[index]} 名，` : ''}金额指数 ${nf.format(value)}</title></circle>` +
-      `<text x="${x(index).toFixed(1)}" y="${Math.max(16, y(value) - 12).toFixed(1)}" text-anchor="middle" class="point-label">${nf.format(value)}</text>`).join('');
-    $(id).innerHTML = `<div class="export-line-heading"><strong title="${esc(title)}">${esc(title)} · 金额指数走势</strong><span>原始榜单指数；缺席月份留空</span></div>` +
-      `<svg viewBox="0 0 640 215" role="img" aria-label="${esc(title)} ${esc(rangeLabel(months))}金额指数折线图">${ticks}${segments}${dots}${months.map((month, index) => `<text x="${x(index).toFixed(1)}" y="205" text-anchor="middle" class="month-label">${monthLabel(month)}</text>`).join('')}</svg>`;
+    const dots = plotted.map((value, index) => value == null ? '' :
+      `<circle cx="${x(index).toFixed(1)}" cy="${y(value).toFixed(1)}" r="5" fill="${indexColor}"><title>${esc(months[index])}：${ranks?.[index] ? `第 ${ranks[index]} 名，` : ''}${salesEstimate ? `估算销售额 ${chartValue(value)}` : `金额指数 ${nf.format(value)}`}</title></circle>` +
+      `<text x="${x(index).toFixed(1)}" y="${Math.max(16, y(value) - 12).toFixed(1)}" text-anchor="middle" class="point-label">${chartValue(value)}</text>`).join('');
+    $(id).innerHTML = `<div class="export-line-heading"><strong title="${esc(title)}">${esc(title)} · ${salesEstimate ? '月销售额走势（估算）' : '金额指数走势'}</strong><span>${salesEstimate ? `单位：w（万元）· 金额指数 × ${estimate.yuanPerPoint.toFixed(2)} 元／点；缺席月份留空` : '原始榜单指数；缺席月份留空'}</span></div>` +
+      `<svg viewBox="0 0 640 215" role="img" aria-label="${esc(title)} ${esc(rangeLabel(months))}${salesEstimate ? '估算销售额' : '金额指数'}折线图">${ticks}${segments}${dots}${months.map((month, index) => `<text x="${x(index).toFixed(1)}" y="205" text-anchor="middle" class="month-label">${monthLabel(month)}</text>`).join('')}</svg>`;
   }
 
   function renderBrandLine() {
     const name = $('export-brand-select').value;
     const values = months.map(month => brandMaps[month].get(name)?.amountIndex ?? null);
-    lineChart('export-brand-line', name, values, '#138f7b');
+    lineChart('export-brand-line', name, values, '#138f7b', null, true);
     const groups = [
       ['相邻月份', months.slice(1).map((_, index) => [index, index + 1])],
       ['跨两个月', months.slice(2).map((_, index) => [index, index + 2])],
