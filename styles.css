@@ -321,8 +321,12 @@
 
 /* 2026H1 platform screenshot tables */
 .all-platform-lede{color:var(--muted);font-size:14px;margin:-7px 0 17px}
+.all-platform-channel-filters{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 16px}
+.all-platform-channel-filters button{border:1px solid #bed2d7;background:#fff;color:var(--ink);border-radius:8px;padding:8px 17px;font-weight:700}
+.all-platform-channel-filters button:hover,.all-platform-channel-filters button[aria-pressed="true"]{background:#0d957e;border-color:#0d957e;color:#fff}
 .all-platform-board .scope-banner{margin-bottom:17px}
-.all-platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.all-platform-grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.all-platform-video{margin-top:16px}
 .all-platform-board .panel{padding:0;overflow:hidden;box-shadow:0 8px 28px #0d233808}
 .all-platform-board .panel-head{align-items:center;padding:17px 20px 13px;border-bottom:1px solid var(--border)}
 .all-platform-board .panel-head h3{font-size:18px;margin:0}
