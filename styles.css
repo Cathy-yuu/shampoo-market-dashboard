@@ -44,8 +44,7 @@
 .positioning-track{height:18px;background:#edf2f3;border-radius:5px;overflow:hidden}
 .positioning-track span{display:block;height:100%;border-radius:5px}
 .positioning-brands{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
-.positioning-brands button{padding:5px 9px;border:1px solid #dce6e9;border-radius:6px;color:#365269;background:#f7fafb;font-size:12px;line-height:1.4}
-.positioning-brands button:hover,.positioning-brands button.active{border-color:#14957d;background:#e5f6f1;color:#086d5f}
+.positioning-brands span{padding:5px 9px;border:1px solid #dce6e9;border-radius:6px;color:#365269;background:#f7fafb;font-size:12px;line-height:1.4}
 .positioning-count{text-align:right;color:#526879;font-size:13px;white-space:nowrap}
 .positioning-count strong{font-size:23px;color:#16364c;margin-right:3px}
 .positioning-detail-panel{margin-top:14px}
