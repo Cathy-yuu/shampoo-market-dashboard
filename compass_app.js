@@ -98,7 +98,7 @@
     const selected = [...rows].reverse().find(item => item.row)?.row;
     const values = rows.map(item => item.row?.amountIndex ?? null);
     const ranks = rows.map(item => item.row?.rank);
-    lineChart('export-product-line', selected?.title || '请选择产品', values, '#5276c6', ranks);
+    lineChart('export-product-line', selected?.title || '请选择产品', values, '#5276c6', ranks, true);
     const rankNote = rows.map(({month,row}) => `${monthLabel(month)}${row ? `第 ${row.rank} 名` : '未入该月榜单'}`).join(' · ');
     const link = safeUrl(url) ? ` · <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">打开商品链接 ↗</a>` : '';
     $('export-product-line').insertAdjacentHTML('beforeend', `<div class="export-product-line-note">${rankNote}${link}</div>`);
@@ -164,7 +164,7 @@
       [`${monthLabel(latest)}${category === 'shampoo' ? '成人候选' : '本类目商品'}`,`${inCategoryCount} / ${latestProducts.length}`,'按标题与叶子类目初筛'],
     ].map(([label,value,detail]) => `<div><span>${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(detail)}</small></div>`).join('');
     $('export-category-filter-label').textContent = category === 'shampoo' ? '仅成人洗发水候选' : `仅叶子类目为${dataset.leafLabel}`;
-    $('compass-product-subtitle').textContent = `按月查看${dataset.label}商品金额指数与原榜记录；销售额估算保留在下方表格`;
+    $('compass-product-subtitle').textContent = `按月查看${dataset.label}商品销售额估算，单位 w（万元）；原榜记录保留在下方表格`;
     $('export-brand-select').innerHTML = brandNames.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
     $('export-brand-select').value = latestBrands[0].brand;
     $('export-brand-sort').innerHTML = [
