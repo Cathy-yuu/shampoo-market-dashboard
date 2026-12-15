@@ -104,18 +104,26 @@
         </section>
 
         <section class="section" id="client-relations" aria-labelledby="client-relations-title">
-          <div class="section-head"><div><span class="eyebrow">05 / 营销渠道分析</span><h2 id="client-relations-title">自营、达人与商品卡</h2></div><span class="source-pill">用户补充的品牌成交占比</span></div>
-          <div id="creator-mix-category-filters" class="public-category-filters" role="group" aria-label="筛选营销渠道分析类目"></div>
-          <div class="scope-banner"><span class="scope-icon">i</span><span id="creator-mix-status">正在核对品牌占比。</span></div>
-          <div id="creator-mix-kpis" class="export-kpis"></div>
-          <figure class="panel channel-mix-chart"><div class="panel-head"><div><h3 id="creator-mix-chart-title">15 个品牌成交渠道结构</h3><p>自营、达人与商品卡占比；按自营占比由高到低排列</p></div></div><div id="creator-mix-chart"><img src="channel-analysis.png" alt="15 个品牌的自营、达人与商品卡成交占比横向堆叠图" width="1800" height="960"></div><figcaption id="creator-mix-chart-caption">来源：用户补充的品牌成交占比表。原表未填写统计周期与数据平台，不能解释为近 365 天份额。</figcaption></figure>
-          <div class="three-col-channel">
-            <article class="panel"><div class="panel-head"><div><h3>自营为主</h3><p>自营占自营＋达人 ≥60%</p></div></div><div id="self-mix-brands" class="channel-leaders"></div><div class="table-footer"><button id="self-mix-prev" type="button">上一页</button><span id="self-mix-page"></span><button id="self-mix-next" type="button">下一页</button></div></article>
-            <article class="panel"><div class="panel-head"><div><h3>达人为主</h3><p>达人占自营＋达人 ≥60%</p></div></div><div id="creator-mix-brands" class="channel-leaders"></div><div class="table-footer"><button id="creator-mix-prev" type="button">上一页</button><span id="creator-mix-page"></span><button id="creator-mix-next" type="button">下一页</button></div></article>
-            <article class="panel"><div class="panel-head"><div><h3>自营达人均衡</h3><p>双方在可归属成交中均低于 60%</p></div></div><div id="balanced-mix-brands" class="channel-leaders"></div><div class="table-footer"><button id="balanced-mix-prev" type="button">上一页</button><span id="balanced-mix-page"></span><button id="balanced-mix-next" type="button">下一页</button></div></article>
+          <div class="section-head"><div><span class="eyebrow">05 / 营销渠道分析</span><h2 id="client-relations-title">成交渠道结构</h2></div><span class="source-pill">按类目查看 · 来源和统计期见图下注释</span></div>
+          <div id="channel-category-filters" class="public-category-filters" role="group" aria-label="筛选营销渠道分析类目"></div>
+          <div id="channel-shampoo-view">
+          <div class="scope-banner"><span class="scope-icon">i</span><span>从罗盘洗发水自然月 Top 80 选出 63 个不重复品牌，每品牌取榜单最高名次的代表商品。蝉妈妈已核验 39 个，另 24 个因页面验证、占比缺失或同名匹配问题暂不展示百分比。这里是代表商品结构，不是品牌整体成交结构。</span></div>
+          <div id="channel-summary" class="export-kpis" aria-live="polite"></div>
+          <article class="panel channel-viz-panel">
+            <div class="panel-head"><div><h3>洗发水 · 代表商品渠道与视频占比</h3><p>自营＝蝉妈妈品牌号＋商家号；自营和达人同属带货渠道，视频是另一组销售方式占比</p></div></div>
+            <div class="channel-viz-controls">
+              <label>上榜月份 <select id="channel-month"><option value="all">10—11 月全部</option><option value="2026-10">10 月</option><option value="2026-11">11 月</option></select></label>
+              <label>核验状态 <select id="channel-status"><option value="all">全部品牌</option><option value="verified">仅已核验</option><option value="missing">仅待核验</option></select></label>
+              <label>排序 <select id="channel-sort"><option value="rank">榜单最佳名次</option><option value="self">自营占比</option><option value="creator">达人占比</option><option value="video">视频占比</option></select></label>
+              <label class="channel-search">搜索品牌 <input id="channel-search" type="search" placeholder="输入品牌名称"></label>
+            </div>
+            <div class="channel-viz-legend"><span><i class="channel-key self"></i>自营</span><span><i class="channel-key creator"></i>达人号</span><span><i class="channel-key video"></i>视频销售额占比（单独口径）</span></div>
+            <div id="channel-viz-status" class="table-status" aria-live="polite"></div>
+            <div id="channel-viz" class="channel-viz" role="list"></div>
+            <div class="panel-foot">来源：<a href="https://compass.jinritemai.com/shop/chance/rank-product" target="_blank" rel="noopener noreferrer">抖音电商罗盘商品榜</a>（2026.10.01—10.31、2026.11.01—11.30）与各行所附蝉妈妈商品页。蝉妈妈统计区间 2025.12.15—2026.12.14，抓取于 2026.12.15；空白表示未核验，不代表 0%。品牌号是蝉妈妈页面字段，是否等同“企业号”尚待确认。</div>
+          </article>
           </div>
-          <article class="panel card-mix-panel"><div class="panel-head"><div><h3>商品卡占比最高的品牌</h3><p>商品卡份额高于该品牌的自营与达人份额；可与上方三组重叠</p></div></div><div id="card-mix-brands" class="channel-leaders"></div><div class="table-footer"><button id="card-mix-prev" type="button">上一页</button><span id="card-mix-page"></span><button id="card-mix-next" type="button">下一页</button></div></article>
-          <div class="panel-foot" id="creator-mix-audit">自营与达人关系只比较这两个可归属部分；商品卡占比单列，不与飞瓜年度销售额区间相加。</div>
+          <div id="channel-soap-view" hidden></div>
         </section>
 
         <section class="section" id="brand-analysis" aria-labelledby="brand-analysis-title">
@@ -314,6 +322,8 @@
   <script src="compass_estimate.js?v=94c3fbc1"></script>
   <script src="brand_ingredients_data.js?v=099d678f"></script>
   <script src="app.js?v=20261214-remove-monthly-card"></script>
+  <script src="channel_data.js?v=20261215"></script>
+  <script src="channel_app.js?v=20261215"></script>
   <script src="brand_ingredients_app.js?v=50ee06eb"></script>
   <script src="compass_app.js?v=20261214-brand-product-sales-w"></script>
   <script src="positioning_data.js?v=58da8662"></script>
