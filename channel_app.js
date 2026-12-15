@@ -8,6 +8,11 @@
   const bestRank = (row, month) => month === '2026-10' ? row.octRank : month === '2026-11' ? row.novRank : Math.min(row.octRank ?? 999, row.novRank ?? 999);
   const statusLabel = status => ({'占比缺失':'占比缺失','未找到同名商品':'未找到同名商品','页面处理未完成':'页面验证中','抓取失败':'页面读取失败'})[status] || status || '待核验';
 
+  const pageSize = 5;
+  let page = 0;
+  $('channel-viz').insertAdjacentHTML('afterend', '<div class="table-footer" id="channel-viz-pager"><button type="button" data-step="-1">上一页</button><span aria-live="polite"></span><button type="button" data-step="1">下一页</button></div>');
+  const pager = $('channel-viz-pager');
+
   function render() {
     const month = $('channel-month').value;
     const status = $('channel-status').value;
@@ -26,6 +31,10 @@
       if (bv == null) return -1;
       return bv-av || bestRank(a,month)-bestRank(b,month);
     });
+    const pageCount = Math.max(1, Math.ceil(selected.length / pageSize));
+    page = Math.min(page, pageCount - 1);
+    const first = page * pageSize;
+    const shown = selected.slice(first, first + pageSize);
     const verified = selected.filter(row => row.status === '已核验').length;
     $('channel-summary').innerHTML = [
       ['罗盘去重品牌',data.total,'10—11 月洗发水 Top 80'],
@@ -33,8 +42,11 @@
       ['仍待核验',data.total-data.verified,'缺口在图中逐行标记'],
       ['当前筛选',selected.length,`${verified} 个已核验`]
     ].map(([label,value,note]) => `<div><span>${esc(label)}</span><strong>${value} 个</strong><small>${esc(note)}</small></div>`).join('');
-    $('channel-viz-status').textContent = `显示 ${selected.length} 个品牌 · ${verified} 个可绘制占比 · ${selected.length-verified} 个待核验`;
-    $('channel-viz').innerHTML = selected.map(row => {
+    $('channel-viz-status').textContent = `共 ${selected.length} 个品牌 · ${verified} 个可绘制占比 · ${selected.length-verified} 个待核验`;
+    pager.querySelector('span').textContent = `第 ${page + 1} / ${pageCount} 页 · ${shown.length ? first + 1 : 0}–${first + shown.length} / ${selected.length} 条`;
+    pager.querySelector('[data-step="-1"]').disabled = page === 0;
+    pager.querySelector('[data-step="1"]').disabled = page >= pageCount - 1;
+    $('channel-viz').innerHTML = shown.map(row => {
       const rank = bestRank(row,month);
       const rankText = rank === 999 ? '—' : `#${rank}`;
       const productUrl = `https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=${encodeURIComponent(row.productId)}`;
@@ -47,8 +59,10 @@
       return `<div class="channel-viz-row" role="listitem">${label}<div class="channel-viz-metrics"><div class="channel-viz-values"><span>自营 <b>${pct(row.self)}</b></span><span>达人 <b>${pct(row.creator)}</b></span><span>视频 <b>${pct(row.video)}</b></span></div><div class="channel-viz-track" role="img" aria-label="${esc(row.brand)}自营${pct(row.self)}，达人${pct(row.creator)}"><i class="self" style="width:${selfWidth}%"></i><i class="creator" style="width:${creatorWidth}%"></i></div><div class="channel-video-line"><span>视频销售额</span><div class="channel-video-track" role="img" aria-label="${esc(row.brand)}视频销售额占比${pct(row.video)}"><i style="width:${videoWidth}%"></i></div><strong>${pct(row.video)}</strong></div></div></div>`;
     }).join('') || '<p class="channel-viz-empty">当前筛选没有品牌。</p>';
   }
-  ['channel-month','channel-status','channel-sort'].forEach(id => $(id).addEventListener('change',render));
-  $('channel-search').addEventListener('input',render);
+  const resetPage = () => { page = 0; render(); };
+  ['channel-month','channel-status','channel-sort'].forEach(id => $(id).addEventListener('change',resetPage));
+  $('channel-search').addEventListener('input',resetPage);
+  pager.addEventListener('click', event => { const button = event.target.closest('button[data-step]'); if (!button) return; page += Number(button.dataset.step); render(); });
   render();
 })();
 
@@ -66,6 +80,21 @@
     '<div class="channel-viz" role="list">' + [...rows].sort((a,b)=>b.selfShare-a.selfShare).map(row =>
       '<div class="channel-viz-row" role="listitem"><div class="channel-viz-identity"><strong>'+esc(row.brand)+'</strong></div><div class="channel-viz-metrics"><div class="channel-viz-values"><span>自营 <b>'+percent(row.selfShare)+'</b></span><span>达人 <b>'+percent(row.creatorShare)+'</b></span><span>商品卡 <b>'+percent(row.cardShare)+'</b></span></div><div class="channel-viz-track channel-soap-track" role="img" aria-label="'+esc(row.brand)+'自营'+percent(row.selfShare)+'，达人'+percent(row.creatorShare)+'，商品卡'+percent(row.cardShare)+'"><i class="self" style="width:'+percent(row.selfShare)+'"></i><i class="creator" style="width:'+percent(row.creatorShare)+'"></i><i class="card" style="width:'+percent(row.cardShare)+'"></i></div></div></div>'
     ).join('') + '</div><div class="panel-foot">来源：用户补充表；平台和统计期间未注明。该类目的三项占比与洗发水视图的数据来源和口径不同。</div></article>';
+  let soapPage = 0;
+  const soapItems = [...soap.querySelectorAll('.channel-viz-row')];
+  soap.querySelector('.channel-viz').insertAdjacentHTML('afterend', '<div class="table-footer" id="channel-soap-pager"><button type="button" data-step="-1">上一页</button><span aria-live="polite"></span><button type="button" data-step="1">下一页</button></div>');
+  const soapPager = document.getElementById('channel-soap-pager');
+  function renderSoapPage() {
+    const pages = Math.max(1, Math.ceil(soapItems.length / 5));
+    soapPage = Math.max(0, Math.min(soapPage, pages - 1));
+    soapItems.forEach((item, index) => { item.hidden = Math.floor(index / 5) !== soapPage; });
+    const first = soapPage * 5;
+    soapPager.querySelector('span').textContent = `第 ${soapPage + 1} / ${pages} 页 · ${soapItems.length ? first + 1 : 0}–${Math.min(first + 5, soapItems.length)} / ${soapItems.length} 条`;
+    soapPager.querySelector('[data-step="-1"]').disabled = soapPage === 0;
+    soapPager.querySelector('[data-step="1"]').disabled = soapPage >= pages - 1;
+  }
+  soapPager.addEventListener('click', event => { const button = event.target.closest('button[data-step]'); if (!button) return; soapPage += Number(button.dataset.step); renderSoapPage(); });
+  renderSoapPage();
   function show(category) {
     shampoo.hidden = category !== 'shampoo';
     soap.hidden = category !== 'soap';
