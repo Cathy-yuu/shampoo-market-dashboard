@@ -45,7 +45,8 @@
       const rankText = rank === 999 ? '—' : `#${rank}`;
       const productUrl = `https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=${encodeURIComponent(row.productId)}`;
       const links = `<a href="${esc(productUrl)}" target="_blank" rel="noopener noreferrer">罗盘商品</a>${row.chanmamaUrl ? ` · <a href="${esc(row.chanmamaUrl)}" target="_blank" rel="noopener noreferrer">蝉妈妈</a>` : ''}`;
-      const label = `<div class="channel-viz-identity"><strong title="${esc(row.brand)}">${esc(row.brand)}</strong><span>${rankText} · ${row.months.map(m => m.slice(5)+'月').join('、')}</span><small title="${esc(row.product)}">${esc(row.product)}</small><small>${links}</small></div>`;
+      const period = row.status === '已核验' && row.dateStart && row.dateEnd ? `<small>销售额统计期：${esc(row.dateStart)}—${esc(row.dateEnd)}</small>` : '';
+      const label = `<div class="channel-viz-identity"><strong title="${esc(row.brand)}">${esc(row.brand)}</strong><span>${rankText} · ${row.months.map(m => m.slice(5)+'月').join('、')}</span><small title="${esc(row.product)}">${esc(row.product)}</small><small>${links}</small>${period}</div>`;
       if (row.status !== '已核验') return `<div class="channel-viz-row missing" role="listitem">${label}<div class="channel-viz-missing"><b>${esc(statusLabel(row.status))}</b><span>占比待核验，未绘图</span></div></div>`;
       const selfWidth = Math.max(0,Math.min(100,row.self));
       const creatorWidth = Math.max(0,Math.min(100-selfWidth,row.creator));
