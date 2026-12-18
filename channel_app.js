@@ -36,12 +36,6 @@
     const first = page * pageSize;
     const shown = selected.slice(first, first + pageSize);
     const verified = selected.filter(row => row.status === '已核验').length;
-    $('channel-summary').innerHTML = [
-      ['罗盘去重品牌',data.total,'10—11 月洗发水 Top 80'],
-      ['蝉妈妈已核验',data.verified,'近 365 天销售额占比'],
-      ['仍待核验',data.total-data.verified,'缺口在图中逐行标记'],
-      ['当前筛选',selected.length,`${verified} 个已核验`]
-    ].map(([label,value,note]) => `<div><span>${esc(label)}</span><strong>${value} 个</strong><small>${esc(note)}</small></div>`).join('');
     $('channel-viz-status').textContent = `共 ${selected.length} 个品牌 · ${verified} 个可绘制占比 · ${selected.length-verified} 个待核验`;
     pager.querySelector('span').textContent = `第 ${page + 1} / ${pageCount} 页 · ${shown.length ? first + 1 : 0}–${first + shown.length} / ${selected.length} 条`;
     pager.querySelector('[data-step="-1"]').disabled = page === 0;
